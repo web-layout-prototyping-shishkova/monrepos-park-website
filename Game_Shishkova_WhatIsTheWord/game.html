@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Игра — Что такое слово</title>
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body class="palette-forest">
+
+<input id="menu-toggle" class="menu-toggle" type="checkbox">
+<label class="menu-shade" for="menu-toggle"></label>
+<aside class="menu">
+    <div class="menu__head">
+        <b>Меню</b>
+        <label class="menu__close" for="menu-toggle">Закрыть</label>
+    </div>
+
+    <div class="menu__block">
+        <p class="menu__title">Цветовая тема</p>
+        <div class="palette">
+            <button class="palette__btn" type="button" data-palette="forest">Лес</button>
+            <button class="palette__btn" type="button" data-palette="night">Ночь</button>
+            <button class="palette__btn" type="button" data-palette="sand">Песок</button>
+        </div>
+    </div>
+
+    <div class="menu__block">
+        <p class="menu__title">Проверка</p>
+        <div class="check">
+            <button class="check__btn" type="button" data-level="1">Уровень 1. Полёт</button>
+            <button class="check__btn" type="button" data-level="2">Уровень 2. Группы</button>
+            <button class="check__btn" type="button" data-level="3">Уровень 3. Падения</button>
+        </div>
+    </div>
+</aside>
+
+<main class="screen">
+    <div class="top">
+        <h1 id="level-title">Уровень</h1>
+        <label class="menu-btn" for="menu-toggle">
+            <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            Меню
+        </label>
+    </div>
+    <div class="stats">
+        <div><span>Игрок</span><b id="player"></b></div>
+        <div><span>Вопрос</span><b id="round"></b></div>
+        <div><span>Ошибки</span><b id="misses">0</b></div>
+        <div><span>Баллы</span><b id="score">0</b></div>
+        <div>
+            <span>Время</span>
+            <div id="timer" class="timer is-green">
+                <svg viewBox="0 0 36 36" aria-hidden="true">
+                    <circle class="timer__track" cx="18" cy="18" r="15.5" pathLength="100"></circle>
+                    <circle id="timer-ring" class="timer__value" cx="18" cy="18" r="15.5" pathLength="100"></circle>
+                </svg>
+                <b id="time"></b>
+            </div>
+        </div>
+    </div>
+    <p id="question" class="question"></p>
+    <p id="hint" class="hint"></p>
+    <div id="field" class="field"></div>
+
+    <div class="actions">
+        <button id="pass-next" type="button" hidden>Следующий уровень</button>
+        <button id="finish-game" type="button">Выйти из игры</button>
+    </div>
+</main>
+
+<div id="overlay" class="overlay" hidden>
+    <div class="overlay__box">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-text"></p>
+        <div class="actions">
+            <button id="next-level" type="button">Следующий уровень</button>
+            <button id="retry-level" type="button">Ещё раз</button>
+            <button id="overlay-home" type="button" hidden>На главный экран</button>
+            <button id="overlay-finish" type="button">Закончить игру</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/words.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

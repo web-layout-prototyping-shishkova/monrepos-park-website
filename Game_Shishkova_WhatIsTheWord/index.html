@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Что такое слово</title>
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body class="palette-forest">
+
+<input id="menu-toggle" class="menu-toggle" type="checkbox">
+<label class="menu-shade" for="menu-toggle"></label>
+<aside class="menu">
+    <div class="menu__head">
+        <b>Меню</b>
+        <label class="menu__close" for="menu-toggle">Закрыть</label>
+    </div>
+
+    <div class="menu__block">
+        <p class="menu__title">Цветовая тема</p>
+        <div class="palette">
+            <button class="palette__btn" type="button" data-palette="forest">Лес</button>
+            <button class="palette__btn" type="button" data-palette="night">Ночь</button>
+            <button class="palette__btn" type="button" data-palette="sand">Песок</button>
+        </div>
+    </div>
+
+    <div class="menu__block">
+        <p class="menu__title">Проверка</p>
+        <div class="check">
+            <button class="check__btn" type="button" data-level="1">Уровень 1. Полёт</button>
+            <button class="check__btn" type="button" data-level="2">Уровень 2. Группы</button>
+            <button class="check__btn" type="button" data-level="3">Уровень 3. Падения</button>
+        </div>
+    </div>
+
+    <a class="menu__link" href="rating.html">Рейтинг</a>
+</aside>
+
+<main class="screen screen--home">
+    <div class="top">
+        <a class="back" href="../works.html"><span aria-hidden="true">←</span> К заданиям</a>
+        <label class="menu-btn" for="menu-toggle">
+            <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            Меню
+        </label>
+    </div>
+
+    <header class="hero">
+        <h1>Что такое слово</h1>
+        <p>Найдите на картинках слова по вопросу.</p>
+    </header>
+
+    <form class="enter">
+        <label for="player-name">Имя</label>
+        <div class="enter__row">
+            <input class="enter__name" id="player-name" type="text" maxlength="24" autocomplete="name">
+            <button type="submit">Начать</button>
+        </div>
+        <p class="enter__note"></p>
+    </form>
+
+    <section class="enter player-card" hidden>
+        <span class="player-card__label">Пользователь</span>
+        <b class="player-card__name"></b>
+        <button class="player-card__play" type="button">Играть</button>
+        <button class="player-card__change" type="button">Сменить пользователя</button>
+    </section>
+
+    <div class="rules">
+        <button class="rules__btn" type="button">Правила</button>
+        <div class="rules__list" hidden>
+            <article>
+                <h2>Уровень 1. Полёт</h2>
+                <p>Слова летят. Наведите и нажмите пробел. Вопросы идут, пока есть время. Пропуск не считается ошибкой.</p>
+            </article>
+            <article>
+                <h2>Уровень 2. Группы</h2>
+                <p>Клавиша R крутит на 45 градусов. Положите слово в колонку и поверните прямо. Порядок любой. Вопросы идут, пока есть время.</p>
+            </article>
+            <article>
+                <h2>Уровень 3. Падения</h2>
+                <p>Слова падают. Стрелки двигают корзину, пробел ловит. Вопросы идут, пока есть время.</p>
+            </article>
+            <p class="rules__note">Верная фигурка дает 1 балл на первом уровне, 10 на втором и 20 на третьем. Неверная снимает столько же. Когда баллов хватает, можно перейти дальше, а уровень идет до конца времени. Пять ошибок заканчивают уровень. На первом уровне пропуск балл не снимает.</p>
+        </div>
+    </div>
+</main>
+
+<script src="js/storage.js"></script>
+<script src="js/splash.js"></script>
+</body>
+</html>

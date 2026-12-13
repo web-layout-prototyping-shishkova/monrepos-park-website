@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Рейтинг — Что такое слово</title>
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body class="palette-forest">
+
+<main class="screen">
+    <div class="top">
+        <a class="back" href="index.html"><span aria-hidden="true">←</span> На главный экран</a>
+    </div>
+    <h1>Рейтинг</h1>
+
+    <section class="result" hidden>
+        <h2>Последняя игра</h2>
+        <div class="result__grid">
+            <div><span>Имя</span><b class="result__name"></b></div>
+            <div><span>Баллы</span><b class="result__score"></b></div>
+            <div><span>Уровень</span><b class="result__level"></b></div>
+            <div><span>Итог</span><b class="result__text"></b></div>
+        </div>
+    </section>
+
+    <p class="rating-empty" hidden>Пока нет завершенных игр.</p>
+    <table class="rating-table">
+        <thead>
+            <tr>
+                <th>Место</th>
+                <th>Имя</th>
+                <th>Баллы</th>
+                <th>Уровень</th>
+                <th>Итог</th>
+                <th>Дата</th>
+            </tr>
+        </thead>
+        <tbody class="rating"></tbody>
+    </table>
+</main>
+
+<script src="js/storage.js"></script>
+<script src="js/rating.js"></script>
+</body>
+</html>
