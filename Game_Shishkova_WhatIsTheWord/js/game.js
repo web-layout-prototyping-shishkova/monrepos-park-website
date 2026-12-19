@@ -39,6 +39,7 @@ const timerRing = document.querySelector("#timer-ring");
 const questionNode = document.querySelector("#question");
 const hintNode = document.querySelector("#hint");
 const field = document.querySelector("#field");
+const pauseNode = document.querySelector("#pause");
 const overlay = document.querySelector("#overlay");
 const overlayTitle = document.querySelector("#overlay-title");
 const overlayText = document.querySelector("#overlay-text");
@@ -49,6 +50,7 @@ const homeButton = document.querySelector("#overlay-home");
 const finishOverlayButton = document.querySelector("#overlay-finish");
 
 let playing = false;
+let paused = false;
 let gameResult = "Игрок закончил игру";
 let timerId = null;
 let timeouts = [];
@@ -230,6 +232,9 @@ function nextRound() {
 }
 
 function tick() {
+    if (paused) {
+        return;
+    }
     state.timeLeft -= 1;
     showStats();
     if (state.timeLeft <= 0) {
@@ -365,21 +370,84 @@ function remember() {
 }
 
 function later(fn, ms) {
-    const id = setTimeout(fn, ms);
-    timeouts.push(id);
+    const wait = {
+        fn: fn,
+        left: ms,
+        at: Date.now(),
+        id: 0
+    };
+    wait.id = setTimeout(() => {
+        timeouts = timeouts.filter((item) => item !== wait);
+        fn();
+    }, ms);
+    timeouts.push(wait);
 }
 
 function clearTimeouts() {
-    timeouts.forEach((id) => clearTimeout(id));
+    timeouts.forEach((wait) => clearTimeout(wait.id));
     timeouts = [];
 }
 
 function stopRound() {
     playing = false;
+    paused = false;
+    hidePause();
     clearInterval(timerId);
     timerId = null;
     clearTimeouts();
     clearField();
+}
+
+function togglePause() {
+    if (!playing || state.ended) {
+        return;
+    }
+    if (paused) {
+        resumeGame();
+        return;
+    }
+    pauseGame();
+}
+
+function pauseGame() {
+    paused = true;
+    clearInterval(timerId);
+    timerId = null;
+    timeouts.forEach((wait) => {
+        clearTimeout(wait.id);
+        wait.left -= Date.now() - wait.at;
+        if (wait.left < 0) {
+            wait.left = 0;
+        }
+    });
+    if (draggedCard) {
+        draggedCard.classList.remove("is-drag");
+        draggedCard.classList.add("is-shake");
+        draggedCard = null;
+        moved = false;
+        clearZoneMark();
+    }
+    field.classList.add("is-paused");
+    pauseNode.hidden = false;
+}
+
+function resumeGame() {
+    paused = false;
+    timerId = setInterval(tick, 1000);
+    timeouts.forEach((wait) => {
+        wait.at = Date.now();
+        wait.id = setTimeout(() => {
+            timeouts = timeouts.filter((item) => item !== wait);
+            wait.fn();
+        }, wait.left);
+    });
+    field.classList.remove("is-paused");
+    hidePause();
+}
+
+function hidePause() {
+    pauseNode.hidden = true;
+    field.classList.remove("is-paused");
 }
 
 function clearField() {
@@ -448,6 +516,9 @@ function createCard(item, ok) {
     card.append(face);
 
     card.addEventListener("mouseenter", () => {
+        if (paused) {
+            return;
+        }
         hoveredCard = card;
         card.classList.add("is-hover");
         if (state.level === 1) {
@@ -459,7 +530,7 @@ function createCard(item, ok) {
             hoveredCard = null;
         }
         card.classList.remove("is-hover");
-        if (state.level === 1 && card.dataset.done !== "1") {
+        if (state.level === 1 && card.dataset.done !== "1" && !paused) {
             card.style.transform = "rotate(" + card.dataset.angle + "deg)";
         }
     });
@@ -589,7 +660,12 @@ function buildBasket() {
 }
 
 function onKey(event) {
-    if (!playing || state.ended) {
+    if (event.code === "KeyP" && !event.repeat) {
+        event.preventDefault();
+        togglePause();
+        return;
+    }
+    if (!playing || state.ended || paused) {
         return;
     }
     if (event.code === "KeyR") {
@@ -632,7 +708,7 @@ function turnHovered() {
 }
 
 function startDrag(event) {
-    if (event.button !== 0 || state.level !== 2 || !playing || draggedCard) {
+    if (event.button !== 0 || state.level !== 2 || !playing || paused || draggedCard) {
         return;
     }
 
@@ -655,7 +731,7 @@ function startDrag(event) {
 }
 
 function moveDrag(event) {
-    if (!draggedCard) {
+    if (!draggedCard || paused) {
         return;
     }
 
@@ -678,7 +754,7 @@ function moveDrag(event) {
 }
 
 function stopDrag(event) {
-    if (!draggedCard) {
+    if (!draggedCard || paused) {
         return;
     }
 

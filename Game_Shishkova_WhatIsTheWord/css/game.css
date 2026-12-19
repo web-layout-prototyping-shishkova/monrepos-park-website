@@ -485,6 +485,21 @@ button:hover, .button:hover {
     color: #a33b32;
 }
 
+.pause {
+    width: fit-content;
+    margin: 8px auto 0;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+    font-weight: bold;
+}
+
+.field.is-paused .card {
+    animation-play-state: paused;
+}
+
 .field {
     position: relative;
     height: 380px;
