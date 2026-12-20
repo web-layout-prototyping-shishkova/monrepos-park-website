@@ -55,6 +55,7 @@ let gameResult = "Игрок закончил игру";
 let timerId = null;
 let timeouts = [];
 let cardsLeft = 0;
+let roundClosing = false;
 let hoveredCard = null;
 let draggedCard = null;
 let moved = false;
@@ -200,6 +201,7 @@ function nextRound() {
         }
     }
     cardsLeft = cards.length;
+    roundClosing = false;
 
     if (state.level === 2) {
         buildZones();
@@ -696,7 +698,7 @@ function onKey(event) {
 }
 
 function turnHovered() {
-    if (state.level !== 2 || !hoveredCard || hoveredCard.dataset.done === "1") {
+    if (state.level !== 2 || !hoveredCard) {
         return;
     }
 
@@ -713,7 +715,7 @@ function startDrag(event) {
     }
 
     const card = event.target.closest(".card");
-    if (!card || card.classList.contains("is-placed")) {
+    if (!card) {
         return;
     }
 
@@ -783,6 +785,10 @@ function liftCard(card) {
     card.style.left = (rect.left - fieldRect.left) + "px";
     card.style.top = (rect.top - fieldRect.top) + "px";
     card.classList.remove("is-shake");
+    releaseSolution(card);
+    card.dataset.wrong = "0";
+    card.classList.remove("is-no");
+    refreshRound();
 }
 
 function zoneAtPoint(x, y) {
@@ -816,34 +822,82 @@ function moveToZone(card, zone) {
     checkSolution(card);
 }
 
-function checkSolution(card) {
-    if (card.dataset.done === "1") {
+function releaseSolution(card) {
+    if (card.dataset.scored === "1") {
+        const points = POINTS[state.level - 1];
+        state.score -= points;
+        state.levelScore -= points;
+        card.dataset.scored = "0";
+        showStats();
+        remember();
+        showPassButton();
+    }
+    card.dataset.done = "0";
+    card.classList.remove("is-placed", "is-yes");
+}
+
+function refreshRound() {
+    const cards = field.querySelectorAll(".card");
+    cardsLeft = 0;
+    cards.forEach((card) => {
+        if (card.dataset.done !== "1") {
+            cardsLeft += 1;
+        }
+    });
+    if (cardsLeft > 0 || !playing || state.ended) {
+        roundClosing = false;
         return;
     }
+    if (roundClosing) {
+        return;
+    }
+    roundClosing = true;
+    later(() => {
+        roundClosing = false;
+        if (!playing || state.ended || cardsLeft > 0) {
+            return;
+        }
+        nextRound();
+    }, 700);
+}
 
+function checkSolution(card) {
     const zone = card.closest(".zone");
     const upright = Number(card.dataset.angle) % 360 === 0;
     if (!zone || !upright) {
+        releaseSolution(card);
+        card.dataset.wrong = "0";
+        card.classList.remove("is-no");
+        refreshRound();
         return;
     }
 
     const want = card.dataset.ok === "1" ? "yes" : "no";
     if (zone.dataset.zone !== want) {
+        releaseSolution(card);
+        card.classList.add("is-no");
         if (card.dataset.wrong !== "1") {
             card.dataset.wrong = "1";
             addPoints(false);
         }
+        refreshRound();
+        return;
+    }
+
+    card.dataset.wrong = "0";
+    card.classList.remove("is-no", "is-shake");
+    if (card.dataset.done === "1") {
         return;
     }
 
     card.dataset.done = "1";
+    card.dataset.scored = "1";
     card.classList.add("is-placed", "is-yes");
-    card.classList.remove("is-shake");
     const lost = addPoints(true);
     if (lost) {
         return;
     }
-    cardDone();
+    refreshRound();
 }
 
 function catchByBasket() {
